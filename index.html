@@ -58,6 +58,60 @@ body:has(.game.on) .layout{height:calc(100dvh - 80px)}
 .icoa-home-fixed{position:fixed!important;left:10px!important;bottom:10px!important;z-index:9999!important}
 @media print{.icoa-home-link{display:none!important}}
 </style>
+<script id="icoa-analytics">
+(function(){
+  'use strict';
+  const id='G-7L62NP9ST4', key='icoaplus.analytics.preference.v1';
+  const hosted=location.protocol==='https:'&&location.hostname==='icoaplus.github.io';
+  let preference='allow', loaded=false;
+  try { preference=localStorage.getItem(key)||'allow'; } catch(e) {}
+  window['ga-disable-'+id]=true;
+  function start(){
+    if(!hosted || preference!=='allow' || loaded) return;
+    loaded=true; window['ga-disable-'+id]=false;
+    window.dataLayer=window.dataLayer||[];
+    window.gtag=function(){window.dataLayer.push(arguments);};
+    gtag('js',new Date());
+    gtag('config',id,{allow_google_signals:false,allow_ad_personalization_signals:false,send_page_view:true,page_location:location.origin+location.pathname});
+    const tag=document.createElement('script');tag.async=true;
+    tag.src='https://www.googletagmanager.com/gtag/js?id='+id;
+    document.head.appendChild(tag);
+  }
+  function refresh(){
+    const status=document.getElementById('icoa-analytics-status');
+    if(status) status.textContent=(preference==='allow'?'通常利用（計測あり）':preference==='test'?'動作確認モード（計測なし）':preference==='deny'?'計測しない':'通常利用（計測あり）');
+  }
+  function setPreference(value){
+    preference=value;
+    try {localStorage.setItem(key,value);} catch(e){}
+    window['ga-disable-'+id]=value!=='allow'||!hosted;
+    if(value==='allow') start();
+    refresh();
+  }
+  start();
+  document.addEventListener('DOMContentLoaded',function(){
+    refresh();
+    document.querySelectorAll('[data-icoa-analytics-choice]').forEach(function(button){
+      button.addEventListener('click',function(){setPreference(button.dataset.icoaAnalyticsChoice);});
+    });
+    function trackMaterial(event){
+      if(!hosted||preference!=='allow'||!loaded||typeof window.gtag!=='function') return;
+      if(event.type==='auxclick'&&event.button!==1) return;
+      const link=event.target.closest&&event.target.closest('.mat a.go[href]');
+      if(!link) return;
+      const url=new URL(link.href,location.href);
+      if(url.origin!==location.origin) return;
+      const material=url.pathname.split('/').filter(Boolean)[0];
+      if(!material||!/^[a-zA-Z0-9_.-]+$/.test(material)) return;
+      window.gtag('event','material_click',{material_id:material,transport_type:'beacon'});
+    }
+    document.addEventListener('click',trackMaterial,true);
+    document.addEventListener('auxclick',trackMaterial,true);
+  });
+  window.addEventListener('storage',function(e){if(e.key===key||e.key===null){try{preference=localStorage.getItem(key)||'allow';}catch(err){preference='allow';}window['ga-disable-'+id]=preference!=='allow'||!hosted;start();refresh();}});
+})();
+</script>
+
 </head><body><a class="home-link icoa-home-link" href="https://icoaplus.github.io/materials/">ホームにもどる</a><div id="rotate-guide" role="alert"><div class="rotate-phone" aria-hidden="true"></div><strong>よこむきにしてね</strong><span>スマホを よこに すると<br>えが 大きく なります</span></div><main class="screen"><header class="top"><div><h1>ものさがし</h1><div class="small">よくみて、３つの えを みつけよう</div></div></header><section id="settings" class="settings panel"><div class="section-title">① テーマをえらぶ</div><div class="tabs" id="tabs"></div><div class="section-title">② ならべるものをえらぶ</div><p class="hint">チェックしたものが左に出ます。４種類以上えらんでください。</p><div class="choices" id="choices"></div><div class="section-title">③ さがすものを３つえらぶ</div><p class="hint">②でえらんだものから、ちがう３種類をえらびます。</p><div class="targets-pick" id="targetSelects"></div><div class="config-row"><label>ならべる数 <select id="count"><option value="24">24こ（4×6）</option><option value="36">36こ（6×6）</option><option value="40" selected>40こ（5×8）</option><option value="48">48こ（6×8）</option></select></label><button id="all" class="btn">ぜんぶえらぶ</button><button id="start" class="btn primary">このせっていで はじめる</button></div><div class="status" id="error" role="alert"></div></section><section class="game" id="game"><div class="game-header"><strong id="gameTitle"></strong><div class="game-actions"><button class="btn" id="again">ならべなおす</button><button class="btn" id="print">いんさつ</button><button class="btn" id="back">設定にもどる</button></div></div><div class="layout"><div class="board" id="board" aria-label="さがす絵"></div><aside class="sidebar"><h2>さがすもの</h2><div id="targetCards" style="display:contents"></div></aside></div><div class="message" id="message" aria-live="polite"></div><div class="hanamaru" id="hanamaru" role="status" aria-live="polite"><svg viewBox="0 0 300 300" aria-hidden="true"><path d="M150.0,63.0L152.3,62.5L154.7,60.8L157.2,58.3L160.0,55.0L163.0,51.3L166.3,47.3L169.8,43.4L173.4,40.0L177.1,37.2L180.7,35.3L184.2,34.5L187.4,34.9L190.2,36.5L192.5,39.2L194.4,42.8L195.8,47.2L196.7,52.2L197.2,57.3L197.5,62.5L197.8,67.3L198.1,71.6L198.6,75.1L199.6,77.8L201.1,79.6L203.3,80.5L206.2,80.6L209.7,80.1L213.9,79.0L218.6,77.8L223.5,76.5L228.6,75.4L233.6,74.7L238.2,74.7L242.3,75.3L245.5,76.7L247.9,78.9L249.2,81.8L249.6,85.3L248.9,89.4L247.4,93.8L245.3,98.3L242.7,102.8L239.9,107.1L237.2,111.2L235.0,114.8L233.3,118.0L232.6,120.8L232.7,123.1L234.0,125.1L236.2,126.9L239.4,128.5L243.4,130.1L247.9,131.8L252.7,133.7L257.5,135.9L261.9,138.2L265.7,140.9L268.6,143.8L270.4,146.8L271.0,150.0L270.4,153.2L268.6,156.2L265.7,159.1L261.9,161.8L257.5,164.1L252.7,166.3L247.9,168.2L243.4,169.9L239.4,171.5L236.2,173.1L234.0,174.9L232.7,176.9L232.6,179.2L233.3,182.0L235.0,185.2L237.2,188.8L239.9,192.9L242.7,197.2L245.3,201.7L247.4,206.2L248.9,210.6L249.6,214.7L249.2,218.2L247.9,221.1L245.5,223.3L242.3,224.7L238.2,225.3L233.6,225.3L228.6,224.6L223.5,223.5L218.6,222.2L213.9,221.0L209.7,219.9L206.2,219.4L203.3,219.5L201.1,220.4L199.6,222.2L198.6,224.9L198.1,228.4L197.8,232.7L197.5,237.5L197.2,242.7L196.7,247.8L195.8,252.8L194.4,257.2L192.5,260.8L190.2,263.5L187.4,265.1L184.2,265.5L180.7,264.7L177.1,262.8L173.4,260.0L169.8,256.6L166.3,252.7L163.0,248.7L160.0,245.0L157.2,241.7L154.7,239.2L152.3,237.5L150.0,237.0L147.7,237.5L145.3,239.2L142.8,241.7L140.0,245.0L137.0,248.7L133.7,252.7L130.2,256.6L126.6,260.0L122.9,262.8L119.3,264.7L115.8,265.5L112.6,265.1L109.8,263.5L107.5,260.8L105.6,257.2L104.2,252.8L103.3,247.8L102.8,242.7L102.5,237.5L102.2,232.7L101.9,228.4L101.4,224.9L100.4,222.2L98.9,220.4L96.7,219.5L93.8,219.4L90.3,219.9L86.1,221.0L81.4,222.2L76.5,223.5L71.4,224.6L66.4,225.3L61.8,225.3L57.7,224.7L54.5,223.3L52.1,221.1L50.8,218.2L50.4,214.7L51.1,210.6L52.6,206.3L54.7,201.7L57.3,197.2L60.1,192.9L62.8,188.8L65.0,185.2L66.7,182.0L67.4,179.2L67.3,176.9L66.0,174.9L63.8,173.1L60.6,171.5L56.6,169.9L52.1,168.2L47.3,166.3L42.5,164.1L38.1,161.8L34.3,159.1L31.4,156.2L29.6,153.2L29.0,150.0L29.6,146.8L31.4,143.8L34.3,140.9L38.1,138.2L42.5,135.9L47.3,133.7L52.1,131.8L56.6,130.1L60.6,128.5L63.8,126.9L66.0,125.1L67.3,123.1L67.4,120.8L66.7,118.0L65.0,114.8L62.8,111.2L60.1,107.1L57.3,102.8L54.7,98.3L52.6,93.7L51.1,89.4L50.4,85.3L50.8,81.8L52.1,78.9L54.5,76.7L57.7,75.3L61.8,74.7L66.4,74.7L71.4,75.4L76.5,76.5L81.4,77.8L86.1,79.0L90.3,80.1L93.8,80.6L96.7,80.5L98.9,79.6L100.4,77.8L101.4,75.1L101.9,71.6L102.2,67.3L102.5,62.5L102.8,57.3L103.3,52.2L104.2,47.2L105.6,42.8L107.5,39.2L109.8,36.5L112.6,34.9L115.8,34.5L119.3,35.3L122.9,37.2L126.6,40.0L130.2,43.4L133.7,47.3L137.0,51.3L140.0,55.0L142.8,58.3L145.3,60.8L147.7,62.5L150.0,63.0Z" fill="none" stroke="#e33b44" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/><path d="M153.0,150.0L153.3,150.3L153.6,150.6L153.8,150.9L154.1,151.3L154.2,151.7L154.4,152.2L154.5,152.7L154.5,153.2L154.5,153.7L154.4,154.3L154.3,154.8L154.1,155.4L153.8,155.9L153.5,156.5L153.2,157.0L152.7,157.6L152.2,158.0L151.6,158.5L151.0,158.9L150.3,159.3L149.6,159.6L148.9,159.8L148.0,160.0L147.2,160.2L146.3,160.2L145.4,160.2L144.5,160.1L143.6,159.9L142.6,159.6L141.7,159.3L140.8,158.8L139.9,158.3L139.1,157.7L138.2,157.0L137.4,156.2L136.7,155.3L136.0,154.4L135.4,153.4L134.9,152.3L134.5,151.2L134.1,150.0L133.8,148.7L133.7,147.5L133.6,146.1L133.7,144.8L133.8,143.5L134.1,142.1L134.5,140.7L135.0,139.4L135.6,138.1L136.3,136.8L137.2,135.5L138.1,134.3L139.2,133.2L140.3,132.2L141.6,131.2L143.0,130.3L144.4,129.5L145.9,128.8L147.5,128.3L149.2,127.8L150.9,127.5L152.7,127.4L154.4,127.3L156.3,127.4L158.1,127.7L159.9,128.1L161.7,128.6L163.5,129.3L165.2,130.2L166.9,131.1L168.5,132.3L170.1,133.5L171.5,134.9L172.9,136.5L174.1,138.1L175.3,139.9L176.3,141.8L177.1,143.7L177.8,145.8L178.4,147.9L178.8,150.1L179.0,152.3L179.0,154.6L178.9,156.8L178.6,159.1L178.1,161.4L177.4,163.7L176.6,165.9L175.5,168.1L174.3,170.2L172.9,172.2L171.4,174.1L169.7,175.9L167.8,177.6L165.8,179.2L163.6,180.6L161.3,181.8L158.9,182.9L156.5,183.8L153.9,184.5L151.2,185.0L148.5,185.3L145.8,185.4L143.0,185.3L140.3,185.0L137.5,184.4L134.8,183.7L132.1,182.7L129.5,181.5L126.9,180.1L124.5,178.4L122.2,176.6L120.0,174.6L117.9,172.4L116.0,170.0L114.3,167.5L112.8,164.9L111.4,162.0L110.3,159.1L109.4,156.1L108.8,153.0L108.3,149.8L108.2,146.6L108.2,143.4L108.6,140.1L109.1,136.9L110.0,133.7L111.1,130.5L112.4,127.4L114.0,124.4L115.8,121.6L117.8,118.8L120.1,116.2L122.6,113.8L125.3,111.5L128.2,109.4L131.2,107.6L134.4,106.0L137.7,104.6L141.2,103.5L144.7,102.7L148.4,102.1L152.1,101.8L155.8,101.8L159.5,102.1L163.3,102.6L166.9,103.5L170.6,104.6L174.2,106.1L177.6,107.8L181.0,109.8L184.2,112.0L187.2,114.5L190.1,117.3L192.7,120.3L195.1,123.5L197.3,126.9L199.2,130.4L200.9,134.2L202.2,138.0L203.3,142.0L204.1,146.1L204.5,150.3L204.7,154.5L204.5,158.7L204.0,162.9L203.1,167.1L201.9,171.2L200.4,175.3L198.6,179.3L196.5,183.1L194.1,186.7L191.3,190.2L188.4,193.5L185.1,196.6L181.6,199.4L177.9,201.9L173.9,204.2L169.8,206.2L165.5,207.8L161.1,209.2L156.6,210.2L152.0,210.8L147.3,211.1L142.6,211.0L137.9,210.6L133.2,209.8L128.6,208.6L124.0,207.1L119.6,205.2L115.3,203.0L111.1,200.4L107.2,197.5L103.4,194.3L99.9,190.8L96.7,187.0L93.7,183.0L91.1,178.7L88.8,174.2L86.8,169.6L85.2,164.7L83.9,159.8L83.1,154.7L82.6,149.6L82.5,144.4L82.8,139.2L83.5,134.0L84.6,128.9L86.2,123.8L88.1,118.8L90.4,114.0L93.1,109.4L96.1,104.9L99.5,100.7L103.2,96.8L107.2,93.1L111.5,89.7L116.1,86.7L120.9,84.0L126.0,81.6L131.2,79.7L136.6,78.2L142.1,77.0L147.7,76.3L153.3,76.0L159.0,76.2L164.7,76.8L170.4,77.8L175.9,79.3L181.4,81.2L186.7,83.6L191.9,86.3L196.8,89.5L201.5,93.0L206.0,96.9L210.1,101.1L214.0,105.7L217.4,110.6L220.5,115.7L223.2,121.1L225.5,126.7L227.4,132.5L228.8,138.4L229.8,144.5L230.3,150.6L230.3,156.8L229.9,163.0L229.0,169.1L227.6,175.2" fill="none" stroke="#e33b44" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/></svg></div></section></main><script src="mono-images-1.js"></script><script src="mono-images-2.js"></script><script src="mono-images-3.js"></script><script src="mono-images-4.js"></script><script src="mono-images-5.js"></script><script>
 function setVisual(el,pic){if(pic.startsWith('data:image/')){let img=document.createElement('img');img.src=pic;img.alt='';el.replaceChildren(img)}else el.textContent=pic}
 const DATA={vegetables:{title:'やさい',items:[["にんじん",__MONO_IMG[0]],["トマト",__MONO_IMG[1]],["きゅうり",__MONO_IMG[2]],["なす",__MONO_IMG[3]],["キャベツ",__MONO_IMG[4]],["だいこん",__MONO_IMG[5]],["たまねぎ",__MONO_IMG[6]],["じゃがいも",__MONO_IMG[7]],["かぼちゃ",__MONO_IMG[8]],["ブロッコリー",__MONO_IMG[9]]]},animals:{title:'どうぶつ',items:[["いぬ",__MONO_IMG[10]],["ねこ",__MONO_IMG[11]],["うさぎ",__MONO_IMG[12]],["くま",__MONO_IMG[13]],["ぞう",__MONO_IMG[14]],["きりん",__MONO_IMG[15]],["らいおん",__MONO_IMG[16]],["さる",__MONO_IMG[17]],["ぶた",__MONO_IMG[18]],["うし",__MONO_IMG[19]]]},stationery:{title:'ぶんぐ',items:[['えんぴつ','✏️'],['ペン','🖊️'],['クレヨン','🖍️'],['はさみ','✂️'],['ものさし','📏'],['さんかくじょうぎ','📐'],['ノート','📓'],['ほん','📘'],['クリップ','📎'],['がびょう','📌'],['ふで','🖌️'],['カレンダー','📅'],['めも','🗒️'],['ふうとう','✉️'],['かばん','🎒'],['けいさんき','🧮']]}};
